@@ -2,12 +2,15 @@ import { create } from "zustand";
 import { Message } from "../types";
 
 interface ChatState {
-  messages: Record<string, Message[]>; 
+  messages: Record<string, Message[]>;
+  /** Momento (performance.now) en que cada modelo empezó a generar; ausente si no está generando. */
+  pending: Record<string, number | undefined>;
   addMessage: (modelId: string, message: Message) => void;
+  setPending: (modelId: string, startedAt: number | undefined) => void;
   deleteMessages: () => void;
 }
 
-const LOCAL_STORAGE_KEY = "chatMessages";  
+const LOCAL_STORAGE_KEY = "chatMessages";
 const EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24 horas en milisegundos
 
 const cleanOldMessages = (messages: Record<string, Message[]>) => {
@@ -33,6 +36,7 @@ export const useChatStore = create<ChatState>((set) => {
 
   return {
     messages: initialMessages,
+    pending: {},
     addMessage: (modelId, message) => {
       set((state) => {
         const updatedMessages = {
@@ -46,6 +50,8 @@ export const useChatStore = create<ChatState>((set) => {
         return { messages: cleanedMessages };
       });
     },
+    setPending: (modelId, startedAt) =>
+      set((state) => ({ pending: { ...state.pending, [modelId]: startedAt } })),
     deleteMessages: () => {
       set({ messages: {} });
       localStorage.removeItem(LOCAL_STORAGE_KEY);

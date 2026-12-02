@@ -5,37 +5,37 @@ import { models } from '../data/models';
 interface ModelState {
   selectedModels: Model[];
   setSelectedModels: (models: Model[]) => void;
-  setModelExecutionDuration: (modelId: string, duration: number) => void;
+  /** Añade o quita un modelo de la carrera, manteniendo el orden del catálogo. */
+  toggleModel: (id: string) => void;
 }
 
-const LOCAL_STORAGE_KEY = "selectedModels";  
+const LOCAL_STORAGE_KEY = "selectedModels";
 
-export const useModelsStore = create<ModelState>((set) => {
-  
+export const useModelsStore = create<ModelState>((set, get) => {
   const storedModelIds = localStorage.getItem(LOCAL_STORAGE_KEY);
-  const initialModelIds: string[] = storedModelIds ? JSON.parse(storedModelIds) : [];
-  
-  
-  const models = getModelsByIds(initialModelIds); 
-  
+  // Primera visita: todos los modelos disponibles seleccionados
+  const initialModels = storedModelIds
+    ? getModelsByIds(JSON.parse(storedModelIds))
+    : models.filter((model) => model.active);
+
+  const save = (next: Model[]) => {
+    set({ selectedModels: next });
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next.map((model) => model.id)));
+  };
+
   return {
-    selectedModels: models,
-    setSelectedModels: (models: Model[]) => {
-      
-      const modelIds = models.map(model => model.id);
-      set({ selectedModels: models });
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(modelIds));
+    selectedModels: initialModels,
+    setSelectedModels: save,
+    toggleModel: (id) => {
+      const ids = new Set(get().selectedModels.map((m) => m.id));
+      if (ids.has(id)) ids.delete(id);
+      else ids.add(id);
+      save(getModelsByIds([...ids]));
     },
-    setModelExecutionDuration: (modelId: Model['id'], duration: Model['last_execution_duration']) => 
-      set((state) => ({
-        selectedModels: state.selectedModels.map((model) =>
-          model.id === modelId ? { ...model, last_execution_duration: duration } : model
-      ),
-    })),
   };
 });
 
-
+/** Solo devuelve modelos activos: uno guardado que ya no funciona no debe seguir seleccionado. */
 function getModelsByIds(ids: Model['id'][]): Model[] {
-  return models.filter((model) => ids.includes(model.id));
+  return models.filter((model) => model.active && ids.includes(model.id));
 }

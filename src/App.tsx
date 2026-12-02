@@ -1,25 +1,18 @@
 import { Outlet, useLocation } from "react-router-dom";
 import NavBar from "./components/NavBar";
-import { motion } from "framer-motion";
 
 export default function App() {
-    const location = useLocation();
+    const { pathname } = useLocation();
 
     return (
-        <div className="h-[100dvh] flex flex-col">
+        <div className="relative h-[100dvh] flex flex-col bg-bg text-label overflow-hidden">
             <NavBar />
-            <div className="flex-1 w-full p-4 md:px-0 md:py-6 max-w-6xl mx-auto flex overflow-auto">
-                <motion.div
-                    key={location.pathname} // Clave única para animación en cada cambio de ruta
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="w-full flex overflow-auto"
-                >
+            <main id="main" className="relative z-10 flex-1 min-h-0 flex">
+                {/* La clave hace que cada página entre con un fundido suave (solo opacidad y transform) */}
+                <div key={pathname} className="page-in flex-1 min-w-0 min-h-0 flex">
                     <Outlet />
-                </motion.div>
-            </div>
+                </div>
+            </main>
         </div>
     );
 }

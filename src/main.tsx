@@ -1,48 +1,34 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { HeroUIProvider } from "@heroui/react";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./index.css";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import App from "./App";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import Help from "./pages/Help";
-import Settings from "./pages/Settings";
+import Profile from "./pages/Profile";
 import Models from "./pages/Models";
 
-// 📌 Definir el router con App como layout padre
+// App es el layout padre: barra superior + página actual
 const router = createBrowserRouter([
     {
         path: "/",
-        element: <App />, // 📌 Layout que contiene el NavBar y el Outlet
+        element: <App />,
         children: [
             { path: "", element: <Home /> },
             { path: "models", element: <Models /> },
             { path: "help", element: <Help /> },
-            { path: "settings", element: <Settings /> },
+            { path: "profile", element: <Profile /> },
+            { path: "settings", element: <Navigate to="/profile" replace /> },
             { path: "*", element: <NotFound /> },
         ],
     },
 ]);
 
-function AnimatedRoutes() {
-
-    return (
-        <AnimatePresence mode="wait">
-            <RouterProvider router={router} />
-        </AnimatePresence>
-    );
-}
-
-// 📌 Renderizar la app con RouterProvider
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
-        <QueryClientProvider client={new QueryClient()}>
-            <HeroUIProvider>
-                <AnimatedRoutes />
-            </HeroUIProvider>
-        </QueryClientProvider>
+        <RouterProvider router={router} />
     </StrictMode>
 );
